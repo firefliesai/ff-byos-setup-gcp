@@ -65,7 +65,7 @@ storage.buckets.get        (your bucket only)
 storage.objects.list       (your bucket only)
 ```
 
-Cloud Storage cannot limit listing to a prefix, so the service account can list object names across your bucket. It can read, write and delete only objects under `tpuf/`.
+Cloud Storage cannot limit listing to a prefix, so the service account can list every object in your bucket, which returns each object's name and metadata (size, content type, timestamps, custom metadata). It can read the content of, write and delete only objects under `tpuf/`.
 
 The index is stored in your bucket, but Turbopuffer serves it from GCP `us-central1`. A bucket in `us-central1` or the `US` multi-region needs no change. With a bucket elsewhere, index data is read into `us-central1` and you pay cross-region transfer for it.
 
