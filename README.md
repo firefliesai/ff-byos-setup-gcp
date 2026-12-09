@@ -31,6 +31,7 @@ Please do not change the `service_account_email` variable unless fireflies team 
 - `bucket.tf` : The bucket configuration. This is intentionally left vague to let customers decide their settings  
 - `main.tf` : The entrypoint for google cloud configuration. However, the configuration is controlled by variables  
 - `permissions.tf` : The file that defines permissions need for the operation  
+- `search.tf` : The permissions that let Fireflies search index your meetings inside your bucket (see below)  
 - `terraform.tfvars` : All the variables required for the configuration to work. Customers are encouraged to change the necessary environment variables in this file to their project specific ones  
 
 
@@ -54,4 +55,18 @@ storage.buckets.getIamPolicy
 These permissions are not wildcard permissions and are bound to the bucket specified by the customer.  This is defined in the condition section of the permissions.tf file
 
 
+# Search index in your bucket
 
+Fireflies keeps the search index for your workspace in your bucket, under the `tpuf/` prefix. The index is stored by Turbopuffer, our search provider, whose service account `tpuf-fireflies-us-central1@turbopuffer.iam.gserviceaccount.com` reads and writes it. `search.tf` grants that service account:
+
+```
+roles/storage.objectUser   (objects under tpuf/ only)
+storage.buckets.get        (your bucket only)
+storage.objects.list       (your bucket only)
+```
+
+Cloud Storage cannot limit listing to a prefix, so the service account can list object names across your bucket. It can read, write and delete only objects under `tpuf/`.
+
+The index is stored in your bucket, but Turbopuffer serves it from GCP `us-central1`. A bucket in `us-central1` or the `US` multi-region needs no change. With a bucket elsewhere, index data is read into `us-central1` and you pay cross-region transfer for it.
+
+If your organization enforces domain restricted sharing (`iam.allowedPolicyMemberDomains`), granting a service account from outside your organization fails. Talk to the Fireflies team before applying `search.tf`.
