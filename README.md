@@ -61,6 +61,6 @@ Fireflies keeps the search index for your workspace in your bucket, under the `t
 
 Managed folders need uniform bucket-level access, so `bucket.tf` turns it on. Uniform bucket-level access turns off per-object ACLs in the bucket: access is then decided only by IAM. If you rely on object ACLs in this bucket, talk to the Fireflies team before applying.
 
-The index is stored in your bucket, but Turbopuffer serves it from GCP `us-central1`. A bucket in `us-central1` or the `US` multi-region needs no change. With a bucket elsewhere, index data is read into `us-central1` and you pay cross-region transfer for it.
+The index is stored in your bucket, but Turbopuffer serves it from GCP `us-central1`. A bucket in `us-central1` keeps those reads in one region. In any other location, Turbopuffer's reads may incur Cloud Storage data transfer charges; see [Cloud Storage pricing](https://cloud.google.com/storage/pricing) for your bucket's location.
 
 If your organization enforces domain restricted sharing (`iam.allowedPolicyMemberDomains`), granting a service account from outside your organization fails. Talk to the Fireflies team before applying `search.tf`.
