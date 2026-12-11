@@ -57,15 +57,9 @@ These permissions are not wildcard permissions and are bound to the bucket speci
 
 # Search index in your bucket
 
-Fireflies keeps the search index for your workspace in your bucket, under the `tpuf/` prefix. The index is stored by Turbopuffer, our search provider, whose service account `tpuf-fireflies-us-central1@turbopuffer.iam.gserviceaccount.com` reads and writes it. `search.tf` grants that service account:
+Fireflies keeps the search index for your workspace in your bucket, under the `tpuf/` prefix. The index is stored by Turbopuffer, our search provider, whose service account `tpuf-fireflies-us-central1@turbopuffer.iam.gserviceaccount.com` reads and writes it. `search.tf` creates the managed folder `tpuf/` in your bucket and grants that service account `roles/storage.objectUser` on that folder only. It can list, read, write and delete objects under `tpuf/` and has no access to anything else in your bucket.
 
-```
-roles/storage.objectUser   (objects under tpuf/ only)
-storage.buckets.get        (your bucket only)
-storage.objects.list       (your bucket only)
-```
-
-Cloud Storage cannot limit listing to a prefix, so the service account can list every object in your bucket, which returns each object's name and metadata (size, content type, timestamps, custom metadata). It can read the content of, write and delete only objects under `tpuf/`.
+Managed folders need uniform bucket-level access, so `bucket.tf` turns it on. Uniform bucket-level access turns off per-object ACLs in the bucket: access is then decided only by IAM. If you rely on object ACLs in this bucket, talk to the Fireflies team before applying.
 
 The index is stored in your bucket, but Turbopuffer serves it from GCP `us-central1`. A bucket in `us-central1` or the `US` multi-region needs no change. With a bucket elsewhere, index data is read into `us-central1` and you pay cross-region transfer for it.
 
