@@ -64,3 +64,9 @@ Managed folders need uniform bucket-level access, so `bucket.tf` turns it on. Un
 The index is stored in your bucket, but Turbopuffer serves it from GCP `us-central1`. A bucket in `us-central1` keeps those reads in one region. In any other location, Turbopuffer's reads may incur Cloud Storage data transfer charges; see [Cloud Storage pricing](https://cloud.google.com/storage/pricing) for your bucket's location.
 
 If your organization enforces domain restricted sharing (`iam.allowedPolicyMemberDomains`), granting a service account from outside your organization fails. Talk to the Fireflies team before applying `search.tf`.
+
+Fireflies checks every 12 hours whether the grant is in place and then moves your search index into your bucket on its own; you don't need to tell us. To see the grant, the Fireflies service account reads the permissions of the `tpuf/` managed folder, so `permissions.tf` gives it `storage.managedFolders.get` and `storage.managedFolders.getIamPolicy` (read-only: it cannot change the folder, its permissions or its objects).
+
+# Changes
+
+- **2026-12-24:** `permissions.tf` adds `storage.managedFolders.get` and `storage.managedFolders.getIamPolicy` to the Fireflies AI BYOS Bucket Role, so Fireflies can see the `tpuf/` grant. **If you applied this Terraform before, pull the latest version and run `terraform apply` again.** Without it, Fireflies can't tell that search access is set up and won't move your index.

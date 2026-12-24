@@ -19,7 +19,9 @@ resource "google_project_iam_custom_role" "bucket-permissions" {
   permissions = [
     "storage.buckets.list",
     "storage.buckets.get",
-    "storage.buckets.getIamPolicy"
+    "storage.buckets.getIamPolicy",
+    "storage.managedFolders.get",
+    "storage.managedFolders.getIamPolicy"
   ]
 }
 
