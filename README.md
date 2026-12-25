@@ -54,6 +54,13 @@ storage.buckets.getIamPolicy
 
 These permissions are not wildcard permissions and are bound to the bucket specified by the customer.  This is defined in the condition section of the permissions.tf file
 
+With `enable_search = true`, Fireflies also gets two read-only permissions on the `tpuf/` managed folder of that bucket only (see below):
+
+```
+storage.managedFolders.get
+storage.managedFolders.getIamPolicy
+```
+
 
 # Search index in your bucket
 
@@ -64,3 +71,10 @@ Managed folders need uniform bucket-level access, so `bucket.tf` turns it on. Un
 The index is stored in your bucket, but Turbopuffer serves it from GCP `us-central1`. A bucket in `us-central1` keeps those reads in one region. In any other location, Turbopuffer's reads may incur Cloud Storage data transfer charges; see [Cloud Storage pricing](https://cloud.google.com/storage/pricing) for your bucket's location.
 
 If your organization enforces domain restricted sharing (`iam.allowedPolicyMemberDomains`), granting a service account from outside your organization fails. Talk to the Fireflies team before applying `search.tf`.
+
+Fireflies checks every 12 hours whether the grant is in place and then moves your search index into your bucket on its own; you don't need to tell us. To see the grant, `permissions.tf` gives the Fireflies service account `storage.managedFolders.get` and `storage.managedFolders.getIamPolicy` on this bucket's `tpuf/` managed folder only. These two permissions only read the folder and its IAM policy; they can't change either.
+
+# Changes
+
+- **2026-12-24:** with `enable_search = true`, `permissions.tf` adds a Fireflies AI BYOS Search Read Role with `storage.managedFolders.get` and `storage.managedFolders.getIamPolicy`, bound to the `tpuf/` folder of your bucket only, so Fireflies can see the `tpuf/` grant. **If you applied this Terraform before, pull the latest version and run `terraform apply` again.** Without it, Fireflies can't tell that search access is set up and won't move your index.
+- **2026-12-11:** `bucket.tf` turns on uniform bucket-level access and `search.tf` was added. If your copy is older than this, run `terraform init -upgrade` before `terraform apply` (the Google provider moved from 4.51.0 to 5.45.2), and read the note on uniform bucket-level access above first: turning it on disables per-object ACLs.
