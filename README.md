@@ -76,5 +76,6 @@ Fireflies checks every 12 hours whether the grant is in place and then moves you
 
 # Changes
 
+- **2026-12-28:** the object binding in `permissions.tf` now matches the bucket itself as well as its objects, because Google checks `storage.objects.list` on the bucket. Before this, Fireflies could not list objects in your bucket and its setup check failed. **If you applied this Terraform before, pull the latest version and run `terraform apply` again.**
 - **2026-12-24:** with `enable_search = true`, `permissions.tf` adds a Fireflies AI BYOS Search Read Role with `storage.managedFolders.get` and `storage.managedFolders.getIamPolicy`, bound to the `tpuf/` folder of your bucket only, so Fireflies can see the `tpuf/` grant. **If you applied this Terraform before, pull the latest version and run `terraform apply` again.** Without it, Fireflies can't tell that search access is set up and won't move your index.
 - **2026-12-11:** `bucket.tf` turns on uniform bucket-level access and `search.tf` was added. If your copy is older than this, run `terraform init -upgrade` before `terraform apply` (the Google provider moved from 4.51.0 to 5.45.2), and read the note on uniform bucket-level access above first: turning it on disables per-object ACLs.
