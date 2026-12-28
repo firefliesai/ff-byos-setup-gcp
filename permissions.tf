@@ -34,8 +34,10 @@ resource "google_project_iam_binding" "project" {
 
   condition {
     title       = "limit_access_to_objects"
+    # GCS checks storage.objects.list on the bucket itself, not on an object, so the bucket
+    # resource has to match too; the other object permissions are checked on objects.
     description = "Limit object access to specific buckets"
-    expression  = "resource.name.startsWith('projects/_/buckets/${var.bucket_name}/objects/')"
+    expression  = "resource.name == 'projects/_/buckets/${var.bucket_name}' || resource.name.startsWith('projects/_/buckets/${var.bucket_name}/objects/')"
   }
 }
 

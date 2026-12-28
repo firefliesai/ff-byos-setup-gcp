@@ -52,7 +52,7 @@ storage.buckets.get
 storage.buckets.getIamPolicy
 ```
 
-These permissions are not wildcard permissions and are bound to the bucket specified by the customer.  This is defined in the condition section of the permissions.tf file
+These permissions are not wildcard permissions and are bound to the bucket specified by the customer.  This is defined in the condition section of the permissions.tf file. The object permissions match the bucket itself as well as its objects, because Google checks `storage.objects.list` on the bucket.
 
 With `enable_search = true`, Fireflies also gets two read-only permissions on the `tpuf/` managed folder of that bucket only (see below):
 
